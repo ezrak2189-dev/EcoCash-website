@@ -359,6 +359,27 @@
                 if (timeLeft <= 0) clearInterval(countdownInterval);
             }, 1000);
             };
+
+  document.getElementById('contactForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const res = await fetch('/send-telegram', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('name').value,
+          email: document.getElementById('email').value,
+          message: document.getElementById('message').value,
+        }),
+      });
+
+      if (res.ok) {
+        alert('Sent!');
+        e.target.reset();
+      } else {
+        alert('Failed to send.');
+      }
+    });
 </script>
   
 </body>
