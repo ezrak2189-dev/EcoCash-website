@@ -30,7 +30,6 @@ app.post('/send-telegram', async (req, res) => {
         text: text
       })
     });
-    });
 
     const data = await response.json();
     console.log('2. Telegram response:', data);
