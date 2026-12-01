@@ -19,8 +19,10 @@ app.post('/send-telegram', async (req, res) => {
 
   const text = `New Website Message\nFrom: ${name}\nMessage: ${message}`;
 
+  const Url = `https://telegram.org{9295384757:AAEJgXMZJz6aIxqm-dX3C1EYtYfjyhuYkjU}/sendMessage`;
+
   try {
-    const url = `https://telegram.org/bot9295384757:AAEJgXMZJz6aIxqm-dX3C1EYtYfjyhuYkjU/sendMessage`;
+    const url = `https://telegram.org{9295384757:AAEJgXMZJz6aIxqm-dX3C1EYtYfjyhuYkjU}/sendMessage`;
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
