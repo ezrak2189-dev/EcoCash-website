@@ -5,7 +5,7 @@ const path = require('path');
 
 //Replace these two values with actual Telegram bot token and chat ID
 const TELEGRAM_BOT_TOKEN ='9295384757:AAEJgXMZJz6aIxqm-dX3C1EYtYfjyhuYkjU';
-const TELEGRAM_CHAT_ID = '8291615825';  
+const TELEGRAM_CHAT_ID = '8291615825';
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
@@ -17,12 +17,11 @@ app.post('/send-telegram', async (req, res) => {
   const name = req.body.name || 'Anonymous';
   const message = req.body.message || JSON.stringify(req.body);
 
-  const text = `New Website Message\nFrom: ${name}\nMessage: ${message}`;
+  const text = New Website Message\nFrom: ${name}\nMessage: ${message};
 
-  const Url = `https://telegram.org{9295384757:AAEJgXMZJz6aIxqm-dX3C1EYtYfjyhuYkjU}/sendMessage`;
-
+  const url = 'https://telegram.org/bot9295384757:AAEJgXMZJz6aIxqm-dX3C1EYtYfjyhuYkjU/sendMessage';
+  
   try {
-    const url = `https://telegram.org{9295384757:AAEJgXMZJz6aIxqm-dX3C1EYtYfjyhuYkjU}/sendMessage`;
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -30,6 +29,7 @@ app.post('/send-telegram', async (req, res) => {
         chat_id: TELEGRAM_CHAT_ID,
         text: text
       })
+    });
     });
 
     const data = await response.json();
@@ -53,11 +53,6 @@ app.post('/send-telegram', async (req, res) => {
  //   success: true,
   //   message: 'Server is running!' });
 //});
-//Receive the form data from the client
-app.post('/send-telegram', (req, res) => {
-  console.log('Received data:', req.body);
-  res.json({ success: true, message: 'Data received successfully!' });
-});
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });
