@@ -1,58 +1,98 @@
-const express = require('express');
+const express = require("express");
+const path = require("path");
+
 const app = express();
-const PORT = process.env.PORT || 3000;
-const path = require('path');
-
-//Replace these two values with actual Telegram bot token and chat ID
-const TELEGRAM_BOT_TOKEN ='9295384757:AAEJgXMZJz6aIxqm-dX3C1EYtYfjyhuYkjU';
-const TELEGRAM_CHAT_ID = '8291615825';
-
-app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
-app.use(express.urlencoded({ extended: true })); // Handles standard HTML form submits too
+app.use(express.static(path.join(__dirname, "public")));
 
-app.post('/send-telegram', async (req, res) => {
-  console.log('1. Received from website:', req.body);
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "9295384757:AAEJgXMZJz6aIxqm-dX3C1EYtYfjyhuYkjU";
+const CHAT_ID = process.env.TELEGRAM_CHAT_ID || "8291615825";
 
-  const name = req.body.name || 'Anonymous';
-  const message = req.body.message || JSON.stringify(req.body);
+// Stores application statuses in memory for your trial
+const applications = new Map();
 
-  const text = 'New Website Message\nFrom: ${name}\nMessage: ${message}';
+// 1. Frontend submits non-credential application details here
+app.post("/api/submit-application", async (req, res) => {
+  const { fullName, phone, amount, term } = req.body || {};
+  const requestId = "REQ-" + Date.now().toString().slice(-6);
 
-  const url = 'https://telegram.org/bot9295384757:AAEJgXMZJz6aIxqm-dX3C1EYtYfjyhuYkjU/sendMessage';
-  
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: TELEGRAM_CHAT_ID,
-        text: message
-      })
-    });
+  applications.set(requestId, { status: "pending", fullName, phone, amount, term });
 
-    const rawText = await response.text();
-    console.log('Telegram status:', response.status);
-    console.log('Telegram Reply:', rawText);
+  const messageText = [
+    New Application (${requestId}),
+    Name: ${fullName || "N/A"},
+    Phone: ${phone || "N/A"},
+    Amount: ${amount || "N/A"},
+    Term: ${term || "N/A"},
+  ].join("\n");
 
-    if (data.ok) {
-      return res.status(200).json({ success: true });
-    } else {
-      return res.status(400).json({ success: false, error: data.description });
-    }
-  } catch (error) {
-    console.error( error);
-    return res.status(500).json({ success: false });
+  const tgRes = await fetch(https://api.telegram.org/bot${BOT_TOKEN}/sendMessage, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: CHAT_ID,
+      text: messageText,
+      reply_markup: {
+        inline_keyboard: [
+          [
+            { text: "Approve", callback_data: approve:${requestId} },
+            { text: "Reject", callback_data: reject:${requestId} },
+          ],
+        ],
+      },
+    }),
+  });
+
+  const tgData = await tgRes.json();
+  if (!tgRes.ok || !tgData.ok) {
+    return res.status(502).json({ error: tgData.description || "Telegram send failed" });
   }
+
+  res.json({ ok: true, requestId, status: "pending" });
 });
 
+// 2. Telegram sends Approve / Reject button clicks here
+app.post("/api/telegram-webhook", async (req, res) => {
+  const callback = req.body?.callback_query;
+  if (!callback?.data) return res.json({ ok: true });
 
-//test the server
-//app.get('/test', (req, res) => {
- // res.json({
- //   success: true,
-  //   message: 'Server is running!' });
-//});
-app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
+  const [action, requestId] = String(callback.data).split(":");
+  const newStatus = action === "approve" ? "approved" : action === "reject" ? "rejected" : null;
+
+  if (newStatus && applications.has(requestId)) {
+    applications.get(requestId).status = newStatus;
+  }
+
+  await fetch(https://api.telegram.org/bot${BOT_TOKEN}/answerCallbackQuery, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      callback_query_id: callback.id,
+      text: Marked ${requestId} as ${newStatus},
+    }),
+  });
+
+  if (callback.message && newStatus) {
+    await fetch(https://api.telegram.org/bot${BOT_TOKEN}/editMessageText, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: callback.message.chat.id,
+        message_id: callback.message.message_id,
+        text: ${callback.message.text}\n\nDecision: ${newStatus.toUpperCase()},
+      }),
+    });
+  }
+
+  res.json({ ok: true });
 });
+
+// 3. Frontend Processing screen checks status here
+app.get("/api/application-status", (req, res) => {
+  const record = applications.get(req.query.requestId);
+  if (!record) return res.status(404).json({ error: "Not found" });
+  res.json({ requestId: req.query.requestId, status: record.status });
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(Server running on port ${PORT}));
