@@ -19,14 +19,14 @@ app.post("/api/submit-application", async (req, res) => {
   applications.set(requestId, { status: "pending", fullName, phone, amount, term });
 
   const messageText = [
-    New Application (${requestId}),
-    Name: ${fullName || "N/A"},
-    Phone: ${phone || "N/A"},
-    Amount: ${amount || "N/A"},
-    Term: ${term || "N/A"},
+    'New Application (${requestId})',
+    'Name: ${fullName || "N/A"}',
+    'Phone: ${phone || "N/A"}',
+    'Amount: ${amount || "N/A"}',
+    'Term: ${term || "N/A"}',
   ].join("\n");
 
-  const tgRes = await fetch(https://api.telegram.org/bot${BOT_TOKEN}/sendMessage, {
+  const tgRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -35,8 +35,8 @@ app.post("/api/submit-application", async (req, res) => {
       reply_markup: {
         inline_keyboard: [
           [
-            { text: "Approve", callback_data: approve:${requestId} },
-            { text: "Reject", callback_data: reject:${requestId} },
+            { text: "Approve", callback_data: 'approve:${requestId}' },
+            { text: "Reject", callback_data: 'reject:${requestId}' },
           ],
         ],
       },
@@ -63,23 +63,23 @@ app.post("/api/telegram-webhook", async (req, res) => {
     applications.get(requestId).status = newStatus;
   }
 
-  await fetch(https://api.telegram.org/bot${BOT_TOKEN}/answerCallbackQuery, {
+  await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/answerCallbackQuery`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       callback_query_id: callback.id,
-      text: Marked ${requestId} as ${newStatus},
+      text: `Marked ${requestId} as ${newStatus}`,
     }),
   });
 
   if (callback.message && newStatus) {
-    await fetch(https://api.telegram.org/bot${BOT_TOKEN}/editMessageText, {
+    await fetch('https://api.telegram.org/bot${BOT_TOKEN}/editMessageText`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: callback.message.chat.id,
         message_id: callback.message.message_id,
-        text: ${callback.message.text}\n\nDecision: ${newStatus.toUpperCase()},
+        text: `${callback.message.text}\n\nDecision: ${newStatus.toUpperCase()}`,
       }),
     });
   }
@@ -95,4 +95,4 @@ app.get("/api/application-status", (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(Server running on port ${PORT}));
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
