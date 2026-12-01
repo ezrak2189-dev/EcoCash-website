@@ -17,7 +17,7 @@ app.post('/send-telegram', async (req, res) => {
   const name = req.body.name || 'Anonymous';
   const message = req.body.message || JSON.stringify(req.body);
 
-  const text = New Website Message\nFrom: ${name}\nMessage: ${message};
+  const text = 'New Website Message\nFrom: ${name}\nMessage: ${message}';
 
   const url = 'https://telegram.org/bot9295384757:AAEJgXMZJz6aIxqm-dX3C1EYtYfjyhuYkjU/sendMessage';
   
