@@ -27,12 +27,13 @@ app.post('/send-telegram', async (req, res) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chat_id: TELEGRAM_CHAT_ID,
-        text: text
+        text: message
       })
     });
 
-    const data = await response.json();
-    console.log('2. Telegram response:', data);
+    const rawText = await response.text();
+    console.log('Telegram status:', response.status);
+    console.log('Telegram Reply:', rawText);
 
     if (data.ok) {
       return res.status(200).json({ success: true });
